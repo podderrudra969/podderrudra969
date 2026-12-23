@@ -1,4 +1,86 @@
-## Hi there 👋
+<h1 align="center">Hi 馃憢, I'm Rudra Podder</h1>
+<h3 align="center">Android Developer 路 Tech Expert 路 Video Editor 路 Science Student 路 AI Analyst</h3>
+
+<p align="center">
+  <img src="https://komarev.com/ghpvc/?username=podderrudra969&label=Profile%20views&color=0e75b6&style=flat" alt="podderrudra969 profile views" />
+  &nbsp;
+  <a href="https://github.com/podderrudra969">
+    <img src="https://img.shields.io/github/followers/podderrudra969?label=Follow&style=social" alt="Follow Rudra Podder on GitHub" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/podderrudra969">
+    <img src="https://img.shields.io/badge/FOLLOW_%40PODDERRUDRA969-18181b?style=for-the-badge&logo=github&logoColor=white" alt="Follow @podderrudra969" />
+  </a>
+  &nbsp;
+  <a href="https://podderrudra969.github.io/rudraedits/">
+    <img src="https://img.shields.io/badge/VISIT_PORTFOLIO-e63950?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Visit Rudra Edits Website" />
+  </a>
+</p>
+
+---
+
+- 馃尡 I鈥檓 currently studying **Science**
+- 馃懆鈥嶐煉� All of my projects & edits are available at **[https://podderrudra969.github.io/rudraedits/](https://podderrudra969.github.io/rudraedits/)**
+- 馃摫 Building as an **Android Developer**, **Tech Expert**, **Video Editor**, and **AI Analyst**
+- 馃摣 How to reach me: **[ayanokojikiyotaka1980@gmail.com](mailto:ayanokojikiyotaka1980@gmail.com)**
+
+---
+
+## Connect with me:
+
+<p align="left">
+  <a href="https://t.me/tech_rudra_07" target="_blank">
+    <img src="https://img.shields.io/badge/Telegram-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" alt="Telegram @tech_rudra_07" />
+  </a>
+  <a href="https://ig.me/m/rudra_podder_" target="_blank">
+    <img src="https://img.shields.io/badge/Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white" alt="Instagram @rudra_podder_" />
+  </a>
+  <a href="mailto:ayanokojikiyotaka1980@gmail.com">
+    <img src="https://img.shields.io/badge/Gmail-EA4335?style=for-the-badge&logo=gmail&logoColor=white" alt="Gmail ayanokojikiyotaka1980@gmail.com" />
+  </a>
+  <a href="https://podderrudra969.github.io/rudraedits/" target="_blank">
+    <img src="https://img.shields.io/badge/Website-111115?style=for-the-badge&logo=safari&logoColor=white" alt="Rudra Edits Website" />
+  </a>
+</p>
+
+---
+
+## Languages and Tools:
+
+<p align="left">
+  <img src="https://skillicons.dev/icons?i=bootstrap,css,html,js,nodejs,c,cpp,php,rust,python,java,kotlin,androidstudio,ts,react,tailwind,go,cs,dart,flutter,bash,firebase,sqlite,git,github,vscode,linux&perline=9" alt="Languages and Tools" />
+</p>
+
+<p align="left">
+  <img src="https://img.shields.io/badge/Assembly-52525b?style=flat-square" alt="Assembly" />
+  <img src="https://img.shields.io/badge/SQL-00758F?style=flat-square&logo=mysql&logoColor=white" alt="SQL" />
+  <img src="https://img.shields.io/badge/AI_Analysis-6d28d9?style=flat-square&logo=openai&logoColor=white" alt="AI Analysis" />
+  <img src="https://img.shields.io/badge/Video_Editing-e63950?style=flat-square&logo=adobepremierepro&logoColor=white" alt="Video Editing" />
+</p>
+
+---
+
+## GitHub Stats:
+
+<p align="center">
+  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=podderrudra969&layout=compact&theme=tokyonight&hide_border=true" alt="Most Used Languages" height="170" />
+  &nbsp;
+  <img src="https://github-readme-stats.vercel.app/api?username=podderrudra969&show_icons=true&theme=tokyonight&hide_border=true" alt="Rudra Podder's GitHub Stats" height="170" />
+</p>
+
+<p align="center">
+  <img src="https://streak-stats.demolab.com?user=podderrudra969&theme=tokyonight&hide_border=true" alt="GitHub Streak" />
+</p>
+
+---
+
+<p align="center">
+  <a href="https://podderrudra969.github.io/rudraedits/">
+    <img src="https://img.shields.io/badge/CHECK_OUT_RUDRA_EDITS-d91c36?style=for-the-badge&logo=youtube&logoColor=white" alt="Check out Rudra Edits" />
+  </a>
+</p>
 
 <!--
 **podderrudra969/podderrudra969** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
