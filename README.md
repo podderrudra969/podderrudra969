@@ -1,4 +1,4 @@
-<h1 align="center">Hi 👋, I'm **Rudra Podder**</h1>
+<h1 align="center">Hi 👋, I'm 𝗥ᴜᴅʀᴀ 𝗣ᴏᴅᴅᴇʀ</h1>
 <h3 align="center">Android Developer · Tech Expert · Video Editor · Science Student · AI Analyst</h3>
 
 <p align="center">
