@@ -1,4 +1,4 @@
-<h1 align="center">Hi 馃憢, I'm Rudra Podder</h1>
+<h1 align="center">Hi, I'm Rudra Podder</h1>
 <h3 align="center">Android Developer 路 Tech Expert 路 Video Editor 路 Science Student 路 AI Analyst</h3>
 
 <p align="center">
@@ -21,10 +21,10 @@
 
 ---
 
-- 馃尡 I鈥檓 currently studying **Science**
-- 馃懆鈥嶐煉� All of my projects & edits are available at **[https://podderrudra969.github.io/rudraedits/](https://podderrudra969.github.io/rudraedits/)**
-- 馃摫 Building as an **Android Developer**, **Tech Expert**, **Video Editor**, and **AI Analyst**
-- 馃摣 How to reach me: **[ayanokojikiyotaka1980@gmail.com](mailto:ayanokojikiyotaka1980@gmail.com)**
+-  I am currently studying **Science**
+- All of my projects & edits are available at **[https://podderrudra969.github.io/rudraedits/](https://podderrudra969.github.io/rudraedits/)**
+- Building as an **Android Developer**, **Tech Expert**, **Video Editor**, and **AI Analyst**
+- How to reach me: **[ayanokojikiyotaka1980@gmail.com](mailto:ayanokojikiyotaka1980@gmail.com)**
 
 ---
 
