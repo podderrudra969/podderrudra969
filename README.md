@@ -1,5 +1,5 @@
 <h1 align="center">Hi 👋, I'm 𝗥ᴜᴅʀᴀ 𝗣ᴏᴅᴅᴇʀ</h1>
-<h3 align="center">Android Developer · Tech Expert · Video Editor · Science Student · AI Analyst</h3>
+<h3 align="center">𝗔ɴᴅʀᴏɪᴅ 𝗗ᴇᴠᴇʟᴏᴩᴇʀ · 𝗧ᴇᴄʜ 𝗘xᴩᴇʀᴛ · 𝗩ɪᴅᴇᴏ 𝗘ᴅɪᴛᴏʀ · 𝗦ᴄɪᴇɴᴄᴇ 𝗦ᴛᴜᴅᴇɴᴛ · 𝗔𝗜 𝗔ɴᴀʟʏꜱᴛ</h3>
 
 <p align="center">
   <img src="https://komarev.com/ghpvc/?username=podderrudra969&label=Profile%20views&color=0e75b6&style=flat" alt="podderrudra969 profile views" />
@@ -21,9 +21,9 @@
 
 ---
 
-- 🌱 I’m currently studying **Science**
+- 🌱 I’m currently studying **𝗦ᴄɪᴇɴᴄᴇ**
 - 👨‍💻 All of my projects & edits are available at **[https://podderrudra969.github.io/rudraedits/](https://podderrudra969.github.io/rudraedits/)**
-- 📱 Building as an **Android Developer**, **Tech Expert**, **Video Editor**, and **AI Analyst**
+- 📱 Building as an **𝗔ɴᴅʀᴏɪᴅ 𝗗ᴇᴠᴇʟᴏᴩᴇʀ**, **𝗧ᴇᴄʜ 𝗘xᴩᴇʀᴛ**, **𝗩ɪᴅᴇᴏ 𝗘ᴅɪᴛᴏʀ**, and **𝗔𝗜 𝗔ɴᴀʟʏꜱᴛ**
 - 📫 How to reach me: **[ayanokojikiyotaka1980@gmail.com](mailto:ayanokojikiyotaka1980@gmail.com)**
 
 ---
