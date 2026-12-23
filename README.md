@@ -1,5 +1,5 @@
-<h1 align="center">Hi, I'm Rudra Podder</h1>
-<h3 align="center">Android Developer 路 Tech Expert 路 Video Editor 路 Science Student 路 AI Analyst</h3>
+<h1 align="center">Hi 👋, I'm **Rudra Podder**</h1>
+<h3 align="center">Android Developer · Tech Expert · Video Editor · Science Student · AI Analyst</h3>
 
 <p align="center">
   <img src="https://komarev.com/ghpvc/?username=podderrudra969&label=Profile%20views&color=0e75b6&style=flat" alt="podderrudra969 profile views" />
@@ -21,10 +21,10 @@
 
 ---
 
--  I am currently studying **Science**
-- All of my projects & edits are available at **[https://podderrudra969.github.io/rudraedits/](https://podderrudra969.github.io/rudraedits/)**
-- Building as an **Android Developer**, **Tech Expert**, **Video Editor**, and **AI Analyst**
-- How to reach me: **[ayanokojikiyotaka1980@gmail.com](mailto:ayanokojikiyotaka1980@gmail.com)**
+- 🌱 I’m currently studying **Science**
+- 👨‍💻 All of my projects & edits are available at **[https://podderrudra969.github.io/rudraedits/](https://podderrudra969.github.io/rudraedits/)**
+- 📱 Building as an **Android Developer**, **Tech Expert**, **Video Editor**, and **AI Analyst**
+- 📫 How to reach me: **[ayanokojikiyotaka1980@gmail.com](mailto:ayanokojikiyotaka1980@gmail.com)**
 
 ---
 
@@ -65,13 +65,13 @@
 ## GitHub Stats:
 
 <p align="center">
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=podderrudra969&layout=compact&theme=tokyonight&hide_border=true" alt="Most Used Languages" height="170" />
+  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=podderrudra969&layout=compact&bg_color=ffffff&title_color=2f80ed&text_color=434d58&border_color=e4e2e2" alt="Most Used Languages" height="170" />
   &nbsp;
-  <img src="https://github-readme-stats.vercel.app/api?username=podderrudra969&show_icons=true&theme=tokyonight&hide_border=true" alt="Rudra Podder's GitHub Stats" height="170" />
+  <img src="https://github-readme-stats.vercel.app/api?username=podderrudra969&show_icons=true&bg_color=ffffff&title_color=2f80ed&icon_color=4c71f2&text_color=434d58&border_color=e4e2e2" alt="Rudra Podder's GitHub Stats" height="170" />
 </p>
 
 <p align="center">
-  <img src="https://streak-stats.demolab.com?user=podderrudra969&theme=tokyonight&hide_border=true" alt="GitHub Streak" />
+  <img src="https://streak-stats.demolab.com?user=podderrudra969&background=FFFFFF&border=E4E2E2&stroke=E4E2E2&ring=FB8C00&fire=FB8C00&currStreakNum=151515&sideNums=151515&currStreakLabel=FB8C00&sideLabels=151515&dates=464646" alt="GitHub Streak" />
 </p>
 
 ---
