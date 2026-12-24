@@ -1,6 +1,11 @@
 name: Refresh GitHub Stats
 
 on:
+  push:
+    branches: ["main"]
+    paths-ignore:
+      - "assets/**"
+      - "README.md"
   schedule:
     - cron: "*/30 * * * *"
   workflow_dispatch:
@@ -9,19 +14,256 @@ permissions:
   contents: write
 
 jobs:
-  refresh:
+  update-stats:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Update stats cache-buster
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Generate live SVG stats cards
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_USER: ${{ github.repository_owner }}
         run: |
-          sed -i "s/stats_refresh=[0-9]*/stats_refresh=$(date +%s)/g" README.md
-      - name: Commit updated README
+          node - <<'EOF'
+          const fs = require("fs");
+
+          const username = process.env.GH_USER;
+          const token = process.env.GH_TOKEN;
+
+          const query = `
+            query($login: String!) {
+              user(login: $login) {
+                repositories(first: 100, ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC) {
+                  nodes {
+                    stargazerCount
+                    languages(first: 10, orderBy: { field: SIZE, direction: DESC }) {
+                      edges {
+                        size
+                        node { name color }
+                      }
+                    }
+                  }
+                }
+                pullRequests { totalCount }
+                issues { totalCount }
+                repositoriesContributedTo(first: 1, contributionTypes: [COMMIT, ISSUE, PULL_REQUEST, REPOSITORY]) {
+                  totalCount
+                }
+                contributionsCollection {
+                  totalCommitContributions
+                  restrictedContributionsCount
+                  contributionCalendar {
+                    totalContributions
+                    weeks {
+                      contributionDays {
+                        date
+                        contributionCount
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          `;
+
+          const esc = (s) =>
+            String(s)
+              .replace(/&/g, "&amp;")
+              .replace(/</g, "&lt;")
+              .replace(/>/g, "&gt;")
+              .replace(/"/g, "&quot;");
+
+          async function main() {
+            const res = await fetch("https://api.github.com/graphql", {
+              method: "POST",
+              headers: {
+                Authorization: `bearer ${token}`,
+                "Content-Type": "application/json",
+                "User-Agent": "github-profile-stats-action",
+              },
+              body: JSON.stringify({ query, variables: { login: username } }),
+            });
+
+            if (!res.ok) {
+              throw new Error(`GitHub API HTTP ${res.status}: ${await res.text()}`);
+            }
+            const json = await res.json();
+            if (json.errors) {
+              throw new Error(`GitHub GraphQL error: ${JSON.stringify(json.errors)}`);
+            }
+
+            const data = json.data.user;
+            const repos = data.repositories?.nodes || [];
+            const totalStars = repos.reduce((sum, r) => sum + (r.stargazerCount || 0), 0);
+
+            const langMap = new Map();
+            for (const r of repos) {
+              for (const edge of r.languages?.edges || []) {
+                const name = edge.node?.name || "Other";
+                const color = edge.node?.color || "#64748b";
+                const prev = langMap.get(name) || { name, color, size: 0 };
+                prev.size += edge.size || 0;
+                langMap.set(name, prev);
+              }
+            }
+            const langs = [...langMap.values()].sort((a, b) => b.size - a.size).slice(0, 6);
+            const totalLangBytes = langs.reduce((s, l) => s + l.size, 0) || 1;
+
+            const cc = data.contributionsCollection || {};
+            const totalCommits = (cc.totalCommitContributions || 0) + (cc.restrictedContributionsCount || 0);
+            const totalPRs = data.pullRequests?.totalCount || 0;
+            const totalIssues = data.issues?.totalCount || 0;
+            const contributedTo = data.repositoriesContributedTo?.totalCount || 0;
+
+            const score = totalCommits + totalPRs * 4 + totalIssues * 2 + totalStars * 5 + contributedTo * 3;
+            const grade =
+              score >= 500 ? "A+" :
+              score >= 250 ? "A"  :
+              score >= 120 ? "B+" :
+              score >= 60  ? "B"  :
+              score >= 30  ? "C+" : "C";
+            const maxRef = grade === "A+" || grade === "A" ? 500 : grade === "B+" ? 250 : grade === "B" ? 120 : 60;
+            const pct = Math.min(1, Math.max(0.08, score / maxRef));
+            const circ = 2 * Math.PI * 40;
+            const dashOffset = (circ * (1 - pct)).toFixed(2);
+
+            const days = (cc.contributionCalendar?.weeks || [])
+              .flatMap((w) => w.contributionDays || [])
+              .sort((a, b) => a.date.localeCompare(b.date));
+            const totalContrib = cc.contributionCalendar?.totalContributions || 0;
+
+            let longest = 0, longestStart = "", longestEnd = "";
+            let run = 0, runStart = "";
+            for (const d of days) {
+              if (d.contributionCount > 0) {
+                if (run === 0) runStart = d.date;
+                run++;
+                if (run >= longest) {
+                  longest = run;
+                  longestStart = runStart;
+                  longestEnd = d.date;
+                }
+              } else {
+                run = 0;
+              }
+            }
+
+            let current = 0, curStart = "", curEnd = "";
+            if (days.length > 0) {
+              let idx = days.length - 1;
+              if (days[idx].contributionCount === 0 && idx > 0 && days[idx - 1].contributionCount > 0) {
+                idx--;
+              }
+              if (days[idx].contributionCount > 0) {
+                curEnd = days[idx].date;
+                while (idx >= 0 && days[idx].contributionCount > 0) {
+                  curStart = days[idx].date;
+                  current++;
+                  idx--;
+                }
+              }
+            }
+
+            const fmtDate = (iso) => {
+              if (!iso) return "";
+              const d = new Date(iso + "T00:00:00Z");
+              return d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+            };
+            const fmtRange = (s, e) => (!s ? "No activity yet" : s === e ? fmtDate(s) : `${fmtDate(s)} - ${fmtDate(e)}`);
+            const updated = new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC";
+
+            fs.mkdirSync("assets", { recursive: true });
+
+            // Top Languages SVG
+            let barX = 25;
+            const barW = 310;
+            const barSegments = langs.map((l) => {
+              const w = Math.max(2, (l.size / totalLangBytes) * barW);
+              const seg = `<rect x="${barX.toFixed(1)}" y="52" width="${w.toFixed(1)}" height="8" fill="${esc(l.color)}"/>`;
+              barX += w;
+              return seg;
+            }).join("");
+
+            const langItems = langs.map((l, i) => {
+              const col = i % 2;
+              const row = Math.floor(i / 2);
+              const x = col === 0 ? 25 : 190;
+              const y = 84 + row * 24;
+              const p = ((l.size / totalLangBytes) * 100).toFixed(2);
+              return `<circle cx="${x + 5}" cy="${y - 4}" r="4.5" fill="${esc(l.color)}"/>` +
+                     `<text x="${x + 16}" y="${y}" font-family="Segoe UI, Ubuntu, sans-serif" font-size="12" fill="#434d58">${esc(l.name)} ${p}%</text>`;
+            }).join("");
+
+            fs.writeFileSync("assets/top-langs.svg", `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="165" viewBox="0 0 360 165" role="img" aria-label="Most Used Languages">
+  <rect x="0.5" y="0.5" width="359" height="164" rx="8" fill="#ffffff" stroke="#e4e2e2"/>
+  <text x="25" y="34" font-family="Segoe UI, Ubuntu, sans-serif" font-size="16" font-weight="600" fill="#2f80ed">Most Used Languages</text>
+  <clipPath id="barClip"><rect x="25" y="52" width="${barW}" height="8" rx="4"/></clipPath>
+  <g clip-path="url(#barClip)">
+    <rect x="25" y="52" width="${barW}" height="8" fill="#f1f5f9"/>
+    ${barSegments}
+  </g>
+  ${langItems || `<text x="25" y="88" font-family="Segoe UI, Ubuntu, sans-serif" font-size="12" fill="#64748b">No language data yet</text>`}
+</svg>`);
+
+            // GitHub Stats SVG
+            const rows = [
+              ["Total Stars Earned:", totalStars],
+              ["Total Commits:", totalCommits],
+              ["Total PRs:", totalPRs],
+              ["Total Issues:", totalIssues],
+              ["Contributed to:", contributedTo],
+            ].map(([label, val], i) => {
+              const y = 66 + i * 22;
+              return `<text x="25" y="${y}" font-family="Segoe UI, Ubuntu, sans-serif" font-size="13" font-weight="600" fill="#434d58">${esc(label)}</text>` +
+                     `<text x="215" y="${y}" font-family="Segoe UI, Ubuntu, sans-serif" font-size="13" font-weight="700" fill="#151515">${val}</text>`;
+            }).join("");
+
+            fs.writeFileSync("assets/github-stats.svg", `<svg xmlns="http://www.w3.org/2000/svg" width="460" height="175" viewBox="0 0 460 175" role="img" aria-label="${esc(username)}'s GitHub Stats">
+  <rect x="0.5" y="0.5" width="459" height="174" rx="8" fill="#ffffff" stroke="#e4e2e2"/>
+  <text x="25" y="34" font-family="Segoe UI, Ubuntu, sans-serif" font-size="16" font-weight="600" fill="#2f80ed">${esc(username)}'s GitHub Stats</text>
+  ${rows}
+  <circle cx="380" cy="96" r="40" fill="none" stroke="#dbeafe" stroke-width="6"/>
+  <circle cx="380" cy="96" r="40" fill="none" stroke="#2f80ed" stroke-width="6" stroke-linecap="round"
+    stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${dashOffset}" transform="rotate(-90 380 96)"/>
+  <text x="380" y="103" text-anchor="middle" font-family="Segoe UI, Ubuntu, sans-serif" font-size="22" font-weight="700" fill="#151515">${esc(grade)}</text>
+</svg>`);
+
+            // GitHub Streak SVG
+            fs.writeFileSync("assets/github-streak.svg", `<svg xmlns="http://www.w3.org/2000/svg" width="495" height="175" viewBox="0 0 495 175" role="img" aria-label="GitHub Streak">
+  <rect x="0.5" y="0.5" width="494" height="174" rx="8" fill="#ffffff" stroke="#e4e2e2"/>
+  <line x1="165" y1="28" x2="165" y2="147" stroke="#e4e2e2"/>
+  <line x1="330" y1="28" x2="330" y2="147" stroke="#e4e2e2"/>
+  <text x="82.5" y="78" text-anchor="middle" font-family="Segoe UI, Ubuntu, sans-serif" font-size="28" font-weight="700" fill="#151515">${totalContrib}</text>
+  <text x="82.5" y="108" text-anchor="middle" font-family="Segoe UI, Ubuntu, sans-serif" font-size="13" fill="#434d58">Total Contributions</text>
+  <text x="82.5" y="132" text-anchor="middle" font-family="Segoe UI, Ubuntu, sans-serif" font-size="11" fill="#64748b">${esc(updated)}</text>
+  <circle cx="247.5" cy="70" r="36" fill="none" stroke="#FB8C00" stroke-width="5"/>
+  <text x="247.5" y="80" text-anchor="middle" font-family="Segoe UI, Ubuntu, sans-serif" font-size="28" font-weight="700" fill="#151515">${current}</text>
+  <text x="247.5" y="128" text-anchor="middle" font-family="Segoe UI, Ubuntu, sans-serif" font-size="13" font-weight="700" fill="#FB8C00">Current Streak</text>
+  <text x="247.5" y="149" text-anchor="middle" font-family="Segoe UI, Ubuntu, sans-serif" font-size="11" fill="#64748b">${esc(fmtRange(curStart, curEnd))}</text>
+  <text x="412.5" y="78" text-anchor="middle" font-family="Segoe UI, Ubuntu, sans-serif" font-size="28" font-weight="700" fill="#151515">${longest}</text>
+  <text x="412.5" y="108" text-anchor="middle" font-family="Segoe UI, Ubuntu, sans-serif" font-size="13" fill="#434d58">Longest Streak</text>
+  <text x="412.5" y="132" text-anchor="middle" font-family="Segoe UI, Ubuntu, sans-serif" font-size="11" fill="#64748b">${esc(fmtRange(longestStart, longestEnd))}</text>
+</svg>`);
+
+            console.log(`Generated stats: stars=${totalStars}, commits=${totalCommits}, contrib=${totalContrib}, streak=${current}`);
+          }
+
+          main().catch((err) => {
+            console.error(err);
+            process.exit(1);
+          });
+          EOF
+
+      - name: Commit updated SVG cards
         run: |
-          if ! git diff --quiet; then
+          if [ -n "$(git status --porcelain assets)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add README.md
-            git commit -m "chore: refresh README stats [skip ci]"
+            git add assets/top-langs.svg assets/github-stats.svg assets/github-streak.svg
+            git commit -m "chore: update live GitHub stats [skip ci]"
             git push
           fi
