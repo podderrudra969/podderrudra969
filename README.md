@@ -43,6 +43,9 @@
   <a href="https://podderrudra969.github.io/rudraedits/" target="_blank">
     <img src="https://img.shields.io/badge/Website-111115?style=for-the-badge&logo=safari&logoColor=white" alt="Rudra Edits Website" />
   </a>
+  <a href="https://github.com/rudrapodder" target="_blank">
+    <img src="https://raw.githubusercontent.com/podderrudra969/rudraedits/main/public/assets/readme/github_follow_profile.png" alt="Follow my main profile — GitHub @rudrapodder" height="28" />
+  </a>
 </p>
 
 ---
