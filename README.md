@@ -45,6 +45,15 @@
   </a>
 </p>
 
+<a id="support"></a>
+
+<p align="center">
+  <a href="https://github.com/rudrapodder">
+    <img src="public/assets/readme/github_follow_profile.png" alt="Follow my main profile — GitHub @rudrapodder" height="36" />
+  </a>
+</p>
+
+
 ---
 
 ## Languages and Tools:
