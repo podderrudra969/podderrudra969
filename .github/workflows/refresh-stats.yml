@@ -34,34 +34,29 @@ jobs:
           const fs = require("fs");
           const username = process.env.GH_USER;
           const token = process.env.GH_TOKEN;
+          const apiHeaders = {
+            Authorization: "Bearer " + token,
+            Accept: "application/vnd.github+json",
+            "User-Agent": "github-profile-stats-action",
+          };
 
-          const query = [
-            "query($login: String!) {",
-            "  user(login: $login) {",
-            "    repositories(first: 100, ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC) {",
-            "      nodes {",
-            "        stargazerCount",
-            "        languages(first: 10, orderBy: { field: SIZE, direction: DESC }) {",
-            "          edges { size node { name color } }",
-            "        }",
-            "      }",
-            "    }",
-            "    pullRequests { totalCount }",
-            "    issues { totalCount }",
-            "    repositoriesContributedTo(first: 1, contributionTypes: [COMMIT, ISSUE, PULL_REQUEST, REPOSITORY]) {",
-            "      totalCount",
-            "    }",
-            "    contributionsCollection {",
-            "      totalCommitContributions",
-            "      restrictedContributionsCount",
-            "      contributionCalendar {",
-            "        totalContributions",
-            "        weeks { contributionDays { date contributionCount } }",
-            "      }",
-            "    }",
-            "  }",
-            "}",
-          ].join("\n");
+          const LANG_COLORS = {
+            TypeScript: "#3178c6",
+            JavaScript: "#f1e05a",
+            HTML: "#e34c26",
+            CSS: "#663399",
+            Python: "#3572A5",
+            Java: "#b07219",
+            Kotlin: "#A97BFF",
+            "C++": "#f34b7d",
+            C: "#555555",
+            "C#": "#178600",
+            Go: "#00ADD8",
+            Rust: "#dea584",
+            PHP: "#4F5D95",
+            Dart: "#00B4AB",
+            Shell: "#89e051",
+          };
 
           const esc = (s) =>
             String(s)
@@ -70,66 +65,93 @@ jobs:
               .replace(/>/g, "&gt;")
               .replace(/"/g, "&quot;");
 
-          async function main() {
-            const res = await fetch("https://api.github.com/graphql", {
-              method: "POST",
-              headers: {
-                Authorization: "bearer " + token,
-                "Content-Type": "application/json",
-                "User-Agent": "github-profile-stats-action",
-              },
-              body: JSON.stringify({ query, variables: { login: username } }),
-            });
-
+          async function getJson(url) {
+            const res = await fetch(url, { headers: apiHeaders });
             if (!res.ok) {
-              throw new Error("GitHub API HTTP " + res.status + ": " + (await res.text()));
+              throw new Error("HTTP " + res.status + " for " + url + ": " + (await res.text()));
             }
-            const json = await res.json();
-            if (json.errors) {
-              throw new Error("GitHub GraphQL error: " + JSON.stringify(json.errors));
-            }
+            return res.json();
+          }
 
-            const data = json.data.user;
-            const repos = (data.repositories && data.repositories.nodes) || [];
-            const totalStars = repos.reduce((sum, r) => sum + (r.stargazerCount || 0), 0);
+          async function main() {
+            const profile = await getJson("https://api.github.com/users/" + username);
+            const allRepos = await getJson("https://api.github.com/users/" + username + "/repos?type=owner&per_page=100");
+            const repos = allRepos.filter((r) => !r.fork);
+            const totalStars = repos.reduce((sum, r) => sum + (r.stargazers_count || 0), 0);
 
             const langMap = new Map();
             for (const r of repos) {
-              const edges = (r.languages && r.languages.edges) || [];
-              for (const edge of edges) {
-                const name = (edge.node && edge.node.name) || "Other";
-                const color = (edge.node && edge.node.color) || "#64748b";
-                const prev = langMap.get(name) || { name, color, size: 0 };
-                prev.size += edge.size || 0;
-                langMap.set(name, prev);
+              try {
+                const langsObj = await getJson(r.languages_url);
+                for (const [name, bytes] of Object.entries(langsObj)) {
+                  langMap.set(name, (langMap.get(name) || 0) + Number(bytes || 0));
+                }
+              } catch (e) {
+                console.warn("Skipping languages for", r.name, e.message);
               }
             }
-            const langs = Array.from(langMap.values()).sort((a, b) => b.size - a.size).slice(0, 6);
+            const langs = Array.from(langMap.entries())
+              .map(([name, size]) => ({ name, size, color: LANG_COLORS[name] || "#64748b" }))
+              .sort((a, b) => b.size - a.size)
+              .slice(0, 6);
             const totalLangBytes = langs.reduce((s, l) => s + l.size, 0) || 1;
 
-            const cc = data.contributionsCollection || {};
-            const totalCommits = (cc.totalCommitContributions || 0) + (cc.restrictedContributionsCount || 0);
-            const totalPRs = (data.pullRequests && data.pullRequests.totalCount) || 0;
-            const totalIssues = (data.issues && data.issues.totalCount) || 0;
-            const contributedTo = (data.repositoriesContributedTo && data.repositoriesContributedTo.totalCount) || 0;
+            let totalPRs = 0;
+            let totalIssues = 0;
+            try {
+              const prs = await getJson("https://api.github.com/search/issues?q=author:" + encodeURIComponent(username) + "+type:pr&per_page=1");
+              totalPRs = prs.total_count || 0;
+            } catch (e) {
+              console.warn("PR count unavailable:", e.message);
+            }
+            try {
+              const iss = await getJson("https://api.github.com/search/issues?q=author:" + encodeURIComponent(username) + "+type:issue&per_page=1");
+              totalIssues = iss.total_count || 0;
+            } catch (e) {
+              console.warn("Issue count unavailable:", e.message);
+            }
 
-            const score = totalCommits + totalPRs * 4 + totalIssues * 2 + totalStars * 5 + contributedTo * 3;
-            const grade =
-              score >= 500 ? "A+" :
-              score >= 250 ? "A" :
-              score >= 120 ? "B+" :
-              score >= 60 ? "B" :
-              score >= 30 ? "C+" : "C";
-            const maxRef = grade === "A+" || grade === "A" ? 500 : grade === "B+" ? 250 : grade === "B" ? 120 : 60;
-            const pct = Math.min(1, Math.max(0.08, score / maxRef));
-            const circ = 2 * Math.PI * 40;
-            const dashOffset = (circ * (1 - pct)).toFixed(2);
+            let totalContrib = 0;
+            let days = [];
+            try {
+              const calRes = await fetch("https://github.com/users/" + username + "/contributions", {
+                headers: { "User-Agent": "github-profile-stats-action" },
+              });
+              if (calRes.ok) {
+                const html = await calRes.text();
+                const totalMatch = html.match(/([\d,]+)\s+contributions?\s+in\s+the\s+last\s+year/i);
+                if (totalMatch) totalContrib = Number(totalMatch[1].replace(/,/g, ""));
 
-            const weeks = (cc.contributionCalendar && cc.contributionCalendar.weeks) || [];
-            const days = weeks
-              .flatMap((w) => w.contributionDays || [])
-              .sort((a, b) => a.date.localeCompare(b.date));
-            const totalContrib = (cc.contributionCalendar && cc.contributionCalendar.totalContributions) || 0;
+                const tipCount = new Map();
+                const tipRe = /<tool-tip[^>]*for="([^"]+)"[^>]*>([^<]+)<\/tool-tip>/gi;
+                let tm;
+                while ((tm = tipRe.exec(html)) !== null) {
+                  const txt = tm[2].trim();
+                  const cm = txt.match(/^(\d+)\s+contribution/i);
+                  tipCount.set(tm[1], cm ? Number(cm[1]) : 0);
+                }
+
+                const dayRe = /<td[^>]*class="[^"]*ContributionCalendar-day[^"]*"[^>]*>/gi;
+                let dm;
+                while ((dm = dayRe.exec(html)) !== null) {
+                  const tag = dm[0];
+                  const dateM = tag.match(/data-date="(\d{4}-\d{2}-\d{2})"/);
+                  const idM = tag.match(/id="([^"]+)"/);
+                  const lvlM = tag.match(/data-level="(\d+)"/);
+                  if (!dateM) continue;
+                  const count = idM && tipCount.has(idM[1])
+                    ? tipCount.get(idM[1])
+                    : (lvlM && Number(lvlM[1]) > 0 ? 1 : 0);
+                  days.push({ date: dateM[1], contributionCount: count });
+                }
+                days.sort((a, b) => a.date.localeCompare(b.date));
+                if (totalContrib === 0 && days.length > 0) {
+                  totalContrib = days.reduce((s, d) => s + d.contributionCount, 0);
+                }
+              }
+            } catch (e) {
+              console.warn("Contribution calendar unavailable:", e.message);
+            }
 
             let longest = 0, longestStart = "", longestEnd = "";
             let run = 0, runStart = "";
@@ -162,6 +184,20 @@ jobs:
                 }
               }
             }
+
+            const followers = profile.followers || 0;
+            const publicRepos = profile.public_repos || repos.length;
+            const score = totalContrib + totalPRs * 4 + totalIssues * 2 + totalStars * 5 + publicRepos * 3;
+            const grade =
+              score >= 500 ? "A+" :
+              score >= 250 ? "A" :
+              score >= 120 ? "B+" :
+              score >= 60 ? "B" :
+              score >= 30 ? "C+" : "C";
+            const maxRef = grade === "A+" || grade === "A" ? 500 : grade === "B+" ? 250 : grade === "B" ? 120 : 60;
+            const pct = Math.min(1, Math.max(0.08, score / maxRef));
+            const circ = 2 * Math.PI * 40;
+            const dashOffset = (circ * (1 - pct)).toFixed(2);
 
             const fmtDate = (iso) => {
               if (!iso) return "";
@@ -208,10 +244,10 @@ jobs:
 
             const rows = [
               ["Total Stars Earned:", totalStars],
-              ["Total Commits:", totalCommits],
+              ["Public Repos:", publicRepos],
               ["Total PRs:", totalPRs],
               ["Total Issues:", totalIssues],
-              ["Contributed to:", contributedTo],
+              ["Followers:", followers],
             ].map(([label, val], i) => {
               const y = 66 + i * 22;
               return `<text x="25" y="${y}" font-family="Segoe UI, Ubuntu, sans-serif" font-size="13" font-weight="600" fill="#434d58">${esc(label)}</text>` +
@@ -249,7 +285,7 @@ jobs:
             ].join("\n");
             fs.writeFileSync("assets/github-streak.svg", streakSvg);
 
-            console.log("Generated stats:", { totalStars, totalCommits, totalContrib, current, longest });
+            console.log("Generated live stats:", { totalStars, publicRepos, totalPRs, totalIssues, followers, totalContrib, current, longest });
           }
 
           main().catch((err) => {
